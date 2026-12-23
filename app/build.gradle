@@ -6,7 +6,7 @@ android {
     namespace 'com.voice10.agent'
     compileSdk 34
     defaultConfig {
-        applicationId "com.voice10.agent"
+        applicationId "com.akash.bol2"
         minSdk 26
         targetSdk 34
         versionCode 5
