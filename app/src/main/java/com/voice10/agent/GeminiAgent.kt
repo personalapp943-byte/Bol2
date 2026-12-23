@@ -9,7 +9,7 @@ import java.net.URL
 class GeminiAgent(private val apiKey: String) {
 
     fun decideNextAction(goal: String, screenText: String, historyJson: String): JSONObject {
-        val model = "gemini-2.5-flash"
+        val model = "gemini-3.5-flash-lite"
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
 
         val prompt = """
