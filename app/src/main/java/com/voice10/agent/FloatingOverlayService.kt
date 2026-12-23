@@ -42,6 +42,7 @@ class FloatingOverlayService : Service() {
     private var isContinuousMic = true
     private var isAwakeForCommand = false
     private var isMinimized = false
+    private var bridgeServer: Voice10BridgeServer? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -50,6 +51,13 @@ class FloatingOverlayService : Service() {
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         initSpeechRecognizer()
         createOverlay()
+        bridgeServer = Voice10BridgeServer(this) { on ->
+            mainHandler.post {
+                isContinuousMic = on
+                if (!on) { speechRecognizer?.stopListening(); updateStatus("Mic Paused (Termux)") }
+                else { updateStatus("Say Hello..."); restartListeningDelayed(500L) }
+            }
+        }.also { it.start() }
         // Overlay start hote hi apne-aap "Hello" wake word sunna shuru karega
         restartListeningDelayed(800L)
     }
@@ -147,7 +155,14 @@ class FloatingOverlayService : Service() {
         }
     }
 
-    private fun createOverlay() {
+    private fun createOverlay()
+        bridgeServer = Voice10BridgeServer(this) { on ->
+            mainHandler.post {
+                isContinuousMic = on
+                if (!on) { speechRecognizer?.stopListening(); updateStatus("Mic Paused (Termux)") }
+                else { updateStatus("Say Hello..."); restartListeningDelayed(500L) }
+            }
+        }.also { it.start() } {
         val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
@@ -393,6 +408,7 @@ class FloatingOverlayService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         isContinuousMic = false
+        bridgeServer?.stop()
         speechRecognizer?.destroy()
         if (::overlayView.isInitialized) {
             windowManager.removeView(overlayView)
