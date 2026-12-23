@@ -1,6 +1,11 @@
 package com.voice10.agent
 
 import android.app.Service
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.pm.ServiceInfo
+import androidx.core.app.NotificationCompat
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -46,8 +51,48 @@ class FloatingOverlayService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun startBolForegroundNotification() {
+        val channelId = "bol_voice_assistant"
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "Bol Voice Assistant",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            manager.createNotificationChannel(channel)
+        }
+
+        val openIntent = Intent(this, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle("Bol AI Assistant is running")
+            .setContentText("Voice control is active")
+            .setContentIntent(pendingIntent)
+            .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(
+                1001,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            )
+        } else {
+            startForeground(1001, notification)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        startBolForegroundNotification()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         initSpeechRecognizer()
         createOverlay()

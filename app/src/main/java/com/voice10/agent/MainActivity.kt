@@ -1,5 +1,7 @@
 package com.voice10.agent
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -24,7 +26,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val title = TextView(this).apply {
-            text = "Bol (bol1) AI Agent"
+            text = "Bol AI Assistant"
             textSize = 20f
             setPadding(0, 0, 0, 24)
         }
@@ -54,6 +56,11 @@ class MainActivity : AppCompatActivity() {
         val btnOverlayPerm = Button(this).apply {
             text = "2. Allow Overlay Permission"
             setOnClickListener {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 101)
+                    Toast.makeText(this@MainActivity, "Microphone permission allow karein, phir Start dabayein.", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
                     val intent = Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -67,7 +74,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val btnStartOverlay = Button(this).apply {
-            text = "3. START Voice10 Overlay"
+            text = "3. START BOL AI ASSISTANT"
             setOnClickListener {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
                     Toast.makeText(this@MainActivity, "Pehle Overlay permission ON karein!", Toast.LENGTH_SHORT).show()
