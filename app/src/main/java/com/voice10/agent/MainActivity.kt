@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val title = TextView(this).apply {
-            text = "Voice10 Standalone AI Agent"
+            text = "Bol (bol1) AI Agent"
             textSize = 20f
             setPadding(0, 0, 0, 24)
         }
