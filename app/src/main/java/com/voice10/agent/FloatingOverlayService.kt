@@ -54,11 +54,15 @@ class FloatingOverlayService : Service() {
         bridgeServer = Voice10BridgeServer(this) { on ->
             mainHandler.post {
                 isContinuousMic = on
-                if (!on) { speechRecognizer?.stopListening(); updateStatus("Mic Paused (Termux)") }
-                else { updateStatus("Say Hello..."); restartListeningDelayed(500L) }
+                if (!on) {
+                    speechRecognizer?.stopListening()
+                    updateStatus("Mic Paused (Termux)")
+                } else {
+                    updateStatus("Say 'Hello'...")
+                    restartListeningDelayed(500L)
+                }
             }
         }.also { it.start() }
-        // Overlay start hote hi apne-aap "Hello" wake word sunna shuru karega
         restartListeningDelayed(800L)
     }
 
@@ -155,14 +159,7 @@ class FloatingOverlayService : Service() {
         }
     }
 
-    private fun createOverlay()
-        bridgeServer = Voice10BridgeServer(this) { on ->
-            mainHandler.post {
-                isContinuousMic = on
-                if (!on) { speechRecognizer?.stopListening(); updateStatus("Mic Paused (Termux)") }
-                else { updateStatus("Say Hello..."); restartListeningDelayed(500L) }
-            }
-        }.also { it.start() } {
+    private fun createOverlay() {
         val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
@@ -195,7 +192,7 @@ class FloatingOverlayService : Service() {
         }
 
         val title = TextView(this).apply {
-            text = "Voice10 (Auto Hello)"
+            text = "Voice10 (Port 8080)"
             setTextColor(Color.WHITE)
             textSize = 11f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
