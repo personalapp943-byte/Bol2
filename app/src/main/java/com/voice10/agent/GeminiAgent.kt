@@ -15,7 +15,7 @@ class GeminiAgent(private val apiKey: String) {
         val prompt = """
             You are Voice10, an ALL-IN-ONE Android Phone Voice Agent.
             Complete the user's goal step-by-step using the available actions.
-            \${if (OtaConfig.systemRules.isNotBlank()) "\nOTA BRAIN RULES (Follow strictly):\n\${OtaConfig.systemRules}\n" else ""}
+            ${if (OtaConfig.systemRules.isNotBlank()) "\nOTA BRAIN RULES (Follow strictly):\n${OtaConfig.systemRules}\n" else ""}
 
             IMPORTANT COORDINATE RULE:
             The screen items below include their exact [x,y] center coordinates in the format:
