@@ -94,6 +94,19 @@ class MainActivity : AppCompatActivity() {
         layout.addView(btnOverlayPerm)
         layout.addView(btnStartOverlay)
         layout.addView(btnStopOverlay)
+
+        val btnClearMemory = Button(this).apply {
+            text = "Clear AI Task Memory"
+            setOnClickListener {
+                PersistentMemory(this@MainActivity).clear()
+                Toast.makeText(
+                    this@MainActivity,
+                    "AI task memory cleared",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        layout.addView(btnClearMemory)
         val otaStatus = TextView(this).apply {
             text = "OTA Brain: Checking..."
             textSize = 14f

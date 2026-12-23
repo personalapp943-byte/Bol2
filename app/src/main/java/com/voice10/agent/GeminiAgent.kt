@@ -8,7 +8,12 @@ import java.net.URL
 
 class GeminiAgent(private val apiKey: String) {
 
-    fun decideNextAction(goal: String, screenText: String, historyJson: String): JSONObject {
+    fun decideNextAction(
+        goal: String,
+        screenText: String,
+        historyJson: String,
+        memoryContext: String = ""
+    ): JSONObject {
         val model = OtaConfig.geminiModel.ifBlank { "gemini-3.5-flash-lite" }
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
 
@@ -61,6 +66,18 @@ class GeminiAgent(private val apiKey: String) {
             - {"action": "toast", "msg": "Done"}
             - {"action": "wait", "ms": "1200"}
             - {"done": true, "reply": "Short Hinglish summary of what was completed"}
+
+            LONG-TERM TASK MEMORY:
+            $memoryContext
+
+            ERROR RECOVERY RULES:
+            - Inspect the latest screen after every action.
+            - If an action fails, do not blindly repeat it.
+            - Try a different safe method based on the visible screen.
+            - Remember previous task context when it is relevant.
+            - Never claim success unless the screen supports it.
+            - Ask for confirmation before sending important messages,
+              deleting important data, or making payments.
 
             Current User Goal: $goal
             Current Screen: ${screenText.take(3000)}

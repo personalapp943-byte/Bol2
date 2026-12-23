@@ -365,17 +365,23 @@ class FloatingOverlayService : Service() {
 
         thread {
             var finalReply = "Kaam poora hua!"
+            var taskCompleted = false
+            val memory = PersistentMemory(this)
+            memory.startTask(goal)
+
             try {
                 val agent = GeminiAgent(apiKey)
+                val memoryContext = memory.buildContext(goal)
                 val executor = ActionExecutor(this, acc)
                 val history = JSONArray()
 
                 for (stepNum in 1..OtaConfig.maxSteps) {
                     val screen = acc.readScreenWithCoordinates()
-                    val step = agent.decideNextAction(goal, screen, history.toString())
+                    val step = agent.decideNextAction(goal, screen, history.toString(), memoryContext)
 
                     if (step.optBoolean("done", false)) {
                         finalReply = step.optString("reply", "Kaam poora hua!")
+                        taskCompleted = !step.optBoolean("error", false)
                         break
                     }
 
@@ -391,6 +397,7 @@ class FloatingOverlayService : Service() {
             } catch (e: Exception) {
                 finalReply = "Error: ${e.message}"
             } finally {
+                memory.finishTask(goal, finalReply, taskCompleted)
                 isRunningAgent = false
                 setOverlayVisible(true)
                 updateStatus("AI: $finalReply")
