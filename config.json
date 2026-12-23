@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "gemini_model": "gemini-3.5-flash-lite",
+  "max_steps": 12,
+  "step_delay_ms": 1200,
+  "wake_words": ["hello", "हेलो", "हैलो", "voice"],
+  "system_rules": "1. Verify from the screen that the user's ACTUAL goal is completed before returning done:true. 2. Never repeat the exact same (x,y) if the screen didn't change; try click(text), scroll, or back. 3. Understand casual Hindi/Hinglish naturally using recent conversation memory."
+}
