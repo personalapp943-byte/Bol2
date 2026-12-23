@@ -70,6 +70,23 @@ class GeminiAgent(private val apiKey: String) {
             LONG-TERM TASK MEMORY:
             $memoryContext
 
+            YOUTUBE PLAYBACK RULES:
+            - If the user says play, chalao, lagao, or सुनाओ, search YouTube first.
+            - After results appear, inspect the new screen and tap the first relevant video or song.
+            - Searching is NOT playing. Never say done merely because results appeared.
+            - Verify that the selected video/song has opened or playback has started.
+            - If a result is unsuitable, choose another relevant visible result.
+
+            VOICE ACCESS STYLE CONTROL:
+            - Understand Hindi, Hinglish and natural conversational commands.
+            - For commands like show numbers, use the numbers action.
+            - For commands like click number 3, use clicknum with n=3.
+            - Use screen labels with click before guessing coordinates.
+            - Use tap coordinates only when the screen provides coordinates.
+            - Understand back, home, recents, notifications and quick settings.
+            - For scrolling, use the scroll action in the requested direction.
+            - Never claim a phone action succeeded without checking the screen.
+
             ERROR RECOVERY RULES:
             - Inspect the latest screen after every action.
             - If an action fails, do not blindly repeat it.
@@ -106,7 +123,7 @@ class GeminiAgent(private val apiKey: String) {
         val stream = if (code in 200..299) conn.inputStream else conn.errorStream
         val response = stream.bufferedReader().readText()
         if (code !in 200..299) {
-            return JSONObject().put("done", true).put("reply", "HTTP $code: ${response.take(180)}")
+            return JSONObject().put("done", true).put("error", true).put("reply", "HTTP $code: ${response.take(180)}")
         }
 
         val rawText = JSONObject(response)

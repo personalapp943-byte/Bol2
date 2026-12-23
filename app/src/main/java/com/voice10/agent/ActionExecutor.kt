@@ -45,11 +45,19 @@ class ActionExecutor(private val ctx: Context, private val acc: Voice10Accessibi
             }
             "click" -> acc.clickByText(step.optString("text", ""))
             "doubleclick" -> {
-                val x = w / 2; val y = h / 2
-                acc.tap(x, y); Thread.sleep(80); acc.tap(x, y)
-                "Double clicked"
+                val x = step.optDouble("x", w / 2.0).toFloat()
+                val y = step.optDouble("y", h / 2.0).toFloat()
+                acc.tap(x, y)
+                Thread.sleep(100)
+                acc.tap(x, y)
+                "Double clicked at ($x,$y)"
             }
-            "longclick" -> { acc.longClick(w / 2, h / 2); "Long clicked" }
+            "longclick" -> {
+                val x = step.optDouble("x", w / 2.0).toFloat()
+                val y = step.optDouble("y", h / 2.0).toFloat()
+                acc.longClick(x, y)
+                "Long clicked at ($x,$y)"
+            }
             "swipe" -> {
                 acc.swipe(
                     step.optDouble("x1", w / 2.0).toFloat(),
