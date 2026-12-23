@@ -10,7 +10,7 @@ class GeminiAgent(private val apiKey: String) {
 
     fun decideNextAction(goal: String, screenText: String, historyJson: String): JSONObject {
         val model = "gemini-2.5-flash"
-        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey")
+        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
 
         val prompt = """
             You are Voice10, an ALL-IN-ONE Android Phone Voice Agent.
@@ -77,13 +77,20 @@ class GeminiAgent(private val apiKey: String) {
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("x-goog-api-key", apiKey.trim())
             doOutput = true
             connectTimeout = 15000
             readTimeout = 20000
         }
 
         OutputStreamWriter(conn.outputStream).use { it.write(body.toString()) }
-        val response = conn.inputStream.bufferedReader().readText()
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val response = stream.bufferedReader().readText()
+        if (code !in 200..299) {
+            return JSONObject().put("done", true).put("reply", "HTTP $code: ${response.take(180)}")
+        }
+
         val rawText = JSONObject(response)
             .getJSONArray("candidates").getJSONObject(0)
             .getJSONObject("content").getJSONArray("parts")
