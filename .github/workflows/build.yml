@@ -9,6 +9,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Restore Permanent Debug Keystore
+        run: |
+          mkdir -p ~/.android
+          echo "${{ secrets.VOICE10_DEBUG_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
