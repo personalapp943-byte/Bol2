@@ -9,12 +9,13 @@ import java.net.URL
 class GeminiAgent(private val apiKey: String) {
 
     fun decideNextAction(goal: String, screenText: String, historyJson: String): JSONObject {
-        val model = "gemini-3.5-flash-lite"
+        val model = OtaConfig.geminiModel.ifBlank { "gemini-3.5-flash-lite" }
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
 
         val prompt = """
             You are Voice10, an ALL-IN-ONE Android Phone Voice Agent.
             Complete the user's goal step-by-step using the available actions.
+            \${if (OtaConfig.systemRules.isNotBlank()) "\nOTA BRAIN RULES (Follow strictly):\n\${OtaConfig.systemRules}\n" else ""}
 
             IMPORTANT COORDINATE RULE:
             The screen items below include their exact [x,y] center coordinates in the format:

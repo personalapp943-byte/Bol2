@@ -370,7 +370,7 @@ class FloatingOverlayService : Service() {
                 val executor = ActionExecutor(this, acc)
                 val history = JSONArray()
 
-                for (stepNum in 1..15) {
+                for (stepNum in 1..OtaConfig.maxSteps) {
                     val screen = acc.readScreenWithCoordinates()
                     val step = agent.decideNextAction(goal, screen, history.toString())
 

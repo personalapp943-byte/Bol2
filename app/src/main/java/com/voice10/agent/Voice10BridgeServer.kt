@@ -6,6 +6,7 @@ import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
+import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URLDecoder
 import kotlin.concurrent.thread
@@ -23,7 +24,7 @@ class Voice10BridgeServer(
         running = true
         thread {
             try {
-                serverSocket = ServerSocket(8080)
+                serverSocket = ServerSocket(8080, 50, InetAddress.getByName("127.0.0.1"))
                 while (running) {
                     val socket = serverSocket?.accept() ?: break
                     thread {
