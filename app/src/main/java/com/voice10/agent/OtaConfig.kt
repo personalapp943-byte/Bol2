@@ -5,7 +5,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object OtaConfig {
-    private const val CONFIG_URL = "https://raw.githubusercontent.com/personalapp943-byte/Voice10/main/config.json"
+    private const val CONFIG_URL = "https://raw.githubusercontent.com/personalapp943-byte/Bol2/main/config.json"
 
     @Volatile var version: Int = 1
     @Volatile var geminiModel: String = "gemini-3.5-flash-lite"
