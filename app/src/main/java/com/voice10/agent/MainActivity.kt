@@ -94,6 +94,16 @@ class MainActivity : AppCompatActivity() {
         layout.addView(btnOverlayPerm)
         layout.addView(btnStartOverlay)
         layout.addView(btnStopOverlay)
+        val otaStatus = TextView(this).apply {
+            text = "OTA Brain: Checking..."
+            textSize = 14f
+            setPadding(0, 12, 0, 12)
+        }
+        layout.addView(otaStatus)
+        OtaConfig.refreshAsync()
+        otaStatus.postDelayed({
+            otaStatus.text = "OTA Brain: v${OtaConfig.version} ✅ (${OtaConfig.geminiModel})"
+        }, 2500)
         setContentView(layout)
     }
 }
