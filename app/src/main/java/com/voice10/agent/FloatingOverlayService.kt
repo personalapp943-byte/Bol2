@@ -172,12 +172,16 @@ class FloatingOverlayService : Service() {
                                 return
                             }
                             val lower = spoken.lowercase()
-                            val hasWake = lower.contains("hello") || lower.contains("हेलो") || lower.contains("हैलो") || lower.contains("helo")
+                            val hasWake = listOf(
+                                "hello", "helo", "हेलो", "हैलो",
+                                "jarvis", "जार्विस", "suno", "सुनो",
+                                "bhai", "भाई", "dost", "दोस्त"
+                            ).any { lower.contains(it) }
 
                             if (!isAwakeForCommand) {
                                 if (hasWake) {
                                     val afterWake = spoken
-                                        .replace(Regex("(?i)(hello|helo|हेलो|हैलो)"), "")
+                                        .replace(Regex("(?i)(hello|helo|हेलो|हैलो|jarvis|जार्विस|suno|सुनो|bhai|भाई|dost|दोस्त)"), "")
                                         .trim()
                                     if (afterWake.length >= 2) {
                                         cmdInput.setText(afterWake)
